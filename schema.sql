@@ -1,0 +1,28 @@
+CREATE TABLE IF NOT EXISTS users (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  salt TEXT NOT NULL,
+  pwhash TEXT NOT NULL,
+  about TEXT NOT NULL DEFAULT '',
+  settings TEXT NOT NULL DEFAULT '{}',
+  created INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS scripts (
+  id TEXT PRIMARY KEY,
+  userid TEXT NOT NULL,
+  name TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  icon TEXT NOT NULL DEFAULT '',
+  iconbackground TEXT NOT NULL DEFAULT '',
+  baseid TEXT,
+  rootid TEXT NOT NULL,
+  ishidden INTEGER NOT NULL DEFAULT 0,
+  islibrary INTEGER NOT NULL DEFAULT 0,
+  editor TEXT NOT NULL DEFAULT '',
+  platforms TEXT NOT NULL DEFAULT '[]',
+  meta TEXT NOT NULL DEFAULT '{}',
+  text TEXT NOT NULL,
+  time INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS scripts_user ON scripts(userid, time DESC);
+CREATE INDEX IF NOT EXISTS scripts_time ON scripts(time DESC);
