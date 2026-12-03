@@ -11,4 +11,4 @@ run_worker_first = ["/api/*", "/oauth/*"]
 [[d1_databases]]
 binding = "DB"
 database_name = "touchdeveloprevival"
-database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"
+database_id = "3eaed2c1-c828-416d-af38-3172a4462575"
