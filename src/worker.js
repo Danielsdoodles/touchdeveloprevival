@@ -115,7 +115,7 @@ ${err ? `<p class=e>${esc(err)}</p>` : ""}
 <button>Sign in / create account</button></form>`);
 }
 
-export default {
+const handler = {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
@@ -138,8 +138,27 @@ export default {
       return { kind: "list", items, etags: [], continuation: rows.length > count ? String(offset + count) : "" };
     };
 
+    // ---- batch: POST /api with {array:[{relative_url}]} -> {array:[{code, body, ETag}]} ----
+    if (method === "POST" && seg.length === 0 && Array.isArray(body.array)) {
+      const out = [];
+      for (const item of body.array.slice(0, 100)) {
+        let rel = String(item.relative_url || "").replace(/^\/+/, "").replace(/^api\//, "");
+        const u = new URL(url.origin + "/api/" + rel);
+        if (uid && !u.searchParams.get("access_token")) u.searchParams.set("access_token", url.searchParams.get("access_token"));
+        try {
+          const r = await handler.fetch(new Request(u.toString(), { method: "GET" }), env);
+          let b = null;
+          try { b = await r.json(); } catch (e) {}
+          out.push({ code: r.status, body: b, ETag: "" });
+        } catch (e) {
+          out.push({ code: 500, body: null, ETag: "" });
+        }
+      }
+      return J({ kind: "batchresponses", array: out });
+    }
+
     // ---- config / misc ----
-    if (seg[0] === "clientconfig") return J({ kind: "clientconfig", primaryCdn: "", altCdn: "", cdnUrl: "", webappUrl: url.origin + "/", rootUrl: url.origin });
+    if (seg[0] === "clientconfig") return J({ kind: "clientconfig", cdnUrl: url.origin, primaryCdnUrl: url.origin, altCdnUrls: [url.origin], rootUrl: url.origin });
     if (seg[0] === "ticks" || seg[0] === "logcrash" || seg[0] === "bug") return J({});
     if (seg[0] === "logout") return J({});
     if (seg[0] === "notifications" || seg[0] === "notificationslong") return J(emptyList());
@@ -225,3 +244,5 @@ export default {
     return method === "GET" ? J(emptyList()) : J({});
   },
 };
+
+export default handler;
