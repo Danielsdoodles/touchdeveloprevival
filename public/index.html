@@ -50,6 +50,18 @@
 </div>
 <div id='scriptHolder'></div>
 <script type="text/javascript">
+// Modern browsers removed the AppCache API that the old editor expects; provide an inert stand-in.
+if (!window.applicationCache) {
+  try {
+    Object.defineProperty(window, "applicationCache", { configurable: true, value: {
+      status: 0, UNCACHED: 0, IDLE: 1, CHECKING: 2, DOWNLOADING: 3, UPDATEREADY: 4, OBSOLETE: 5,
+      addEventListener: function () {}, removeEventListener: function () {},
+      update: function () {}, swapCache: function () {}, abort: function () {}
+    }});
+  } catch (e) {}
+}
+</script>
+<script type="text/javascript">
 // these are used in the included JS files
 var browsersUrl = "browsers.html";
 var errorUrl = "error.html";
@@ -58,6 +70,8 @@ var betaFriendlyId = "";
 var localProxy = "";
 var rootUrl = location.origin;
 window.tdlite = "url";
+window.tdFullTD = true;
+window.tdNoCookieBanner = true;
 if (/debugLocal/.test(document.URL)) rootUrl = "http://localhost:7777";
 var TDev;
 

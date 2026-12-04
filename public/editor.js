@@ -15608,8 +15608,8 @@ var TDev;
                 this.topBox = TDev.div(null, this.topContainer);
                 this.eol = document.createElement("a");
                 this.eol.className = "eol";
-                this.eol.innerText = "Touch Develop retirement postponed until June 22, 2019.  Sign-in and access to cloud assets to be removed on May 23, 2018. Learn more.";
-                this.eol.href = "https://makecode.com/touchdevelop";
+                this.eol.innerText = "TouchDevelop Revival: an unofficial community-run copy, not affiliated with Microsoft. Learn more.";
+                this.eol.href = "https://github.com/Microsoft/TouchDevelop";
                 this.theRoot = TDev.div("hubRoot", this.bglogo, this.mainContent, this.topBox);
             }
             Hub.prototype.screenId = function () {
@@ -34277,7 +34277,7 @@ var TDev;
             TDev.Cloud.config.microbitGitTag = mx[1];
         if (TDev.Cloud.lite)
             window.rootUrl = TDev.Cloud.config.rootUrl;
-        TDev.Cloud.fullTD = (!TDev.Cloud.lite || /touchdevelop.com/.test(TDev.Cloud.config.rootUrl));
+        TDev.Cloud.fullTD = (!TDev.Cloud.lite || /touchdevelop.com/.test(TDev.Cloud.config.rootUrl) || !!window.tdFullTD);
         if (/httplog=1/.test(document.URL)) {
             TDev.HttpLog.enabled = true;
         }
@@ -35741,6 +35741,8 @@ var TDev;
     var Cookies;
     (function (Cookies) {
         function shouldShowBannerAsync() {
+            if (window.tdNoCookieBanner)
+                return TDev.Promise.as(undefined);
             return TDev.Util.httpGetJsonAsync("https://uhf.microsoft.com/" + navigator.language + "/shell/api/mscc?sitename=touchdevelop&domain=touchdevelop.com&mscc_eudomain=true").then(function (info) {
                 if (!info.IsConsentRequired)
                     return undefined;
